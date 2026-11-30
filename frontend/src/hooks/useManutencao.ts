@@ -98,6 +98,9 @@ const mapDadosInspecao = (inspecao: InspecaoManutencao) => {
   if (inspecao.assinatura) {
     dados.assinatura = inspecao.assinatura;
   }
+  if (inspecao.localManutencao !== undefined) {
+    dados.localManutencao = inspecao.localManutencao;
+  }
   return dados;
 };
 
@@ -248,13 +251,9 @@ const mapApiToInspecao = (manutencao: any): InspecaoManutencao => {
     previsaoTermino: toDateInput(manutencao.previsaoTermino, false),
     dataParalisacao: toDateInput(manutencao.dataParalisacao, false),
     localManutencao:
-      manutencao.origem === "SYNCHRO"
-        ? "Retorno Synchro"
-        : manutencao.origem === "MANUAL"
-          ? "Manutenção manual"
-          : manutencao.origem === "APP_RECEBIMENTO"
-            ? "Recebimento operacional"
-            : manutencao.situacaoEquipamento ?? "",
+      manutencao.localManutencao ??
+      dadosInspecaoBrutos.localManutencao ??
+      "",
     tipoManutencao: manutencao.tipoManutencao ?? "CORRETIVA",
     tipoEquipamentoId:
       manutencao.tipoEquipamentoId ?? manutencao.tipoEquipamento?.id ?? "",
@@ -337,7 +336,8 @@ const mapInspecaoToApi = (inspecao: InspecaoManutencao) => ({
   fabricante: inspecao.fabricante || undefined,
   numeroSerie: inspecao.numeroSerie || undefined,
   tag: normalizeTag(inspecao.tag) || undefined,
-  situacaoEquipamento: inspecao.situacaoEquipamento || "Manutenção manual",
+  localManutencao: inspecao.localManutencao || undefined,
+  situacaoEquipamento: inspecao.situacaoEquipamento || undefined,
   destino: inspecao.destino || undefined,
   dataRetornoBase: inspecao.dataRetornoBase || undefined,
   dataInicio: inspecao.dataInicio || undefined,
@@ -553,6 +553,7 @@ export const useManutencao = () => {
       {
         diagnostico: serializarDiagnostico(inspecao),
         dadosInspecao: mapDadosInspecao(inspecao),
+        localManutencao: inspecao.localManutencao || undefined,
         avaliacaoFinalConforme:
           inspecao.avaliacaoFinal === ""
             ? undefined

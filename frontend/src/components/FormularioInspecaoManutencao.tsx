@@ -229,14 +229,15 @@ export const FormularioInspecaoManutencao: React.FC<FormularioInspecaoManutencao
               disabled={dadosManutencaoSomenteLeitura}
             />
           </div>
-          <div className={`form-group${dadosManutencaoSomenteLeitura ? ' form-group-readonly' : ''}`}>
+          <div className={`form-group${documentoBloqueado ? ' form-group-readonly' : ''}`}>
             <label>Local da Manutenção</label>
             <input
               type="text"
-              value={inspecao.localManutencao}
+              value={inspecao.localManutencao || ''}
               onChange={(e) => handleInputChange('localManutencao', e.target.value)}
-              readOnly={dadosManutencaoSomenteLeitura}
-              disabled={dadosManutencaoSomenteLeitura}
+              readOnly={documentoBloqueado}
+              disabled={documentoBloqueado}
+              placeholder="Digite o local da manutenção"
             />
           </div>
           <div className={`form-group${dadosManutencaoSomenteLeitura ? ' form-group-readonly' : ''}`}>

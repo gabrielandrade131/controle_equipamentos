@@ -214,6 +214,19 @@ export const ModalEditarDetalhesManutencao: React.FC<
               </select>
             </div>
 
+            <div className="form-group">
+              <label>Local da Manutenção</label>
+              <input
+                type="text"
+                value={formData.localManutencao || ""}
+                disabled={statusBloqueado}
+                placeholder="Ex: Oficina, Base, etc."
+                onChange={(e) =>
+                  handleInputChange("localManutencao", e.target.value)
+                }
+              />
+            </div>
+
             <div className={isCreating ? "form-group" : "form-group read-only"}>
               <label>Fabricante</label>
               <input

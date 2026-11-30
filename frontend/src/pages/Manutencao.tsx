@@ -766,6 +766,10 @@ export const Manutencao: React.FC = () => {
                   </p>
                 </div>
                 <div className="detail-item">
+                  <label>Local da Manutenção:</label>
+                  <p>{selectedItem.localManutencao || "-"}</p>
+                </div>
+                <div className="detail-item">
                   <label>Destino:</label>
                   <p>
                     {selectedItem.destino === "ESTOQUE"

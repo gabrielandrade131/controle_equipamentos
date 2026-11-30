@@ -146,6 +146,7 @@ model Manutencao {
   modeloEquipamento       String?
   numeroSerie             String?
   tag                     String?
+  localManutencao         String?
   situacaoEquipamento     String?
   destino                 DestinoManutencao?
 

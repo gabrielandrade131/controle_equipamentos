@@ -51,6 +51,11 @@ export class UpdateManutencaoDto {
   @IsString()
   tag?: string;
 
+  @ApiPropertyOptional({ example: 'Oficina Central' })
+  @IsOptional()
+  @IsString()
+  localManutencao?: string;
+
   @ApiPropertyOptional({ example: 'Manutencao manual' })
   @IsOptional()
   @IsString()

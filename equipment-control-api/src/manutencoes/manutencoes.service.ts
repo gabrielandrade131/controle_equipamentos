@@ -56,6 +56,7 @@ export class ManutencoesService {
     modeloEquipamento: true,
     numeroSerie: true,
     tag: true,
+    localManutencao: true,
     situacaoEquipamento: true,
     destino: true,
     dataRetornoBase: true,
@@ -605,6 +606,9 @@ export class ManutencoesService {
         fabricante: data.fabricante,
         numeroSerie: data.numeroSerie,
         tag: this.normalizarTag(data.tag),
+        localManutencao:
+          this.normalizarTexto(data.localManutencao) ??
+          this.normalizarTexto((data.dadosInspecao as any)?.localManutencao),
         situacaoEquipamento: data.situacaoEquipamento,
         destino: data.destino,
         dataRetornoBase: this.normalizarData(data.dataRetornoBase),
@@ -967,6 +971,12 @@ export class ManutencoesService {
       numeroSerie: data.numeroSerie,
       tag:
         data.tag !== undefined ? this.normalizarTag(data.tag) : undefined,
+      localManutencao:
+        data.localManutencao !== undefined
+          ? this.normalizarTexto(data.localManutencao)
+          : (data.dadosInspecao as any)?.localManutencao !== undefined
+            ? this.normalizarTexto((data.dadosInspecao as any).localManutencao)
+            : undefined,
       situacaoEquipamento: data.situacaoEquipamento,
       destino: data.destino,
       dataRetornoBase:

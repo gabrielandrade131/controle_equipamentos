@@ -43,6 +43,18 @@ export class ProducoesService {
     );
   }
 
+  private mesmaData(a?: Date | null, b?: Date | null): boolean {
+    if (!a && !b) {
+      return true;
+    }
+
+    if (!a || !b) {
+      return false;
+    }
+
+    return a.toISOString().slice(0, 10) === b.toISOString().slice(0, 10);
+  }
+
   private montarNumeroSerie(
     modelo?: string | null,
     numeroLote?: number | null,
@@ -544,9 +556,9 @@ export class ProducoesService {
         return false;
       }
 
-      return (
-        this.formartarValor(producaoAtual.loteProducao?.[campo]) !==
-        this.formartarValor(this.parseDateInput(valor))
+      return !this.mesmaData(
+        producaoAtual.loteProducao?.[campo],
+        this.parseDateInput(valor),
       );
     };
 
@@ -700,6 +712,37 @@ export class ProducoesService {
             descricao: descricaoAtualizada,
           },
         });
+
+        if (
+          data.modelo !== undefined &&
+          data.modelo !== producaoAtual.loteProducao?.modelo
+        ) {
+          const outrosEquipamentos =
+            (await tx.equipment.findMany({
+              where: {
+                loteProducaoId: producaoAtual.loteProducaoId,
+                ativo: true,
+                NOT: { id },
+              },
+              select: {
+                id: true,
+                numeroOrdem: true,
+              },
+            })) ?? [];
+
+          for (const equipamento of outrosEquipamentos) {
+            await tx.equipment.update({
+              where: { id: equipamento.id },
+              data: {
+                numeroSerie: this.montarNumeroSerie(
+                  data.modelo,
+                  producaoAtual.loteProducao?.numeroLote,
+                  equipamento.numeroOrdem,
+                ),
+              },
+            });
+          }
+        }
 
         return tx.equipment.update({
           where: { id },

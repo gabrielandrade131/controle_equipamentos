@@ -241,9 +241,10 @@ export const ModalEditarDetalhesManutencao: React.FC<
               />
             </div>
 
-            <div className={isCreating ? "form-group" : "form-group read-only"}>
-              <label>Modelo</label>
+            <div className="form-group">
+              <label htmlFor="modelo-manutencao">Modelo</label>
               <input
+                id="modelo-manutencao"
                 type="text"
                 value={formData.modelo || ""}
                 onChange={(e) =>
@@ -258,9 +259,8 @@ export const ModalEditarDetalhesManutencao: React.FC<
                     });
                   })
                 }
-                readOnly={!isCreating}
                 disabled={statusBloqueado}
-                placeholder={isCreating ? "Digite o modelo" : "-"}
+                placeholder="Digite o modelo"
               />
             </div>
 

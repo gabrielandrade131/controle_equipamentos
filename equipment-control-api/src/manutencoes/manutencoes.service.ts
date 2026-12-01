@@ -424,7 +424,10 @@ export class ManutencoesService {
           ativo: true,
           excluidoEm: null,
           tipoEquipamentoNome: data.tipoEquipamentoNome,
-          modeloEquipamento: data.modeloEquipamento,
+          modeloEquipamento:
+        data.modeloEquipamento !== undefined
+          ? this.normalizarTexto(data.modeloEquipamento)
+          : undefined,
           tag,
           situacaoEquipamento: data.situacaoEquipamento,
           dataRetornoBase,
@@ -464,7 +467,10 @@ export class ManutencoesService {
           excluidoEm: null,
           synchroId,
           tipoEquipamentoNome: data.tipoEquipamentoNome,
-          modeloEquipamento: data.modeloEquipamento,
+          modeloEquipamento:
+        data.modeloEquipamento !== undefined
+          ? this.normalizarTexto(data.modeloEquipamento)
+          : undefined,
           tag,
           situacaoEquipamento: data.situacaoEquipamento,
           dataRetornoBase,
@@ -516,7 +522,10 @@ export class ManutencoesService {
         synchroId,
         origem: OrigemManutencao.SYNCHRO,
         tipoEquipamentoNome: data.tipoEquipamentoNome,
-        modeloEquipamento: data.modeloEquipamento,
+        modeloEquipamento:
+        data.modeloEquipamento !== undefined
+          ? this.normalizarTexto(data.modeloEquipamento)
+          : undefined,
         tag,
         situacaoEquipamento: data.situacaoEquipamento,
         dataRetornoBase,
@@ -602,7 +611,10 @@ export class ManutencoesService {
         tipoEquipamentoId: tipoEquipamento.tipoEquipamentoId,
         tipoEquipamentoNome: tipoEquipamento.tipoEquipamentoNome,
         tipoManutencao: data.tipoManutencao ?? TipoManutencao.CORRETIVA,
-        modeloEquipamento: data.modeloEquipamento,
+        modeloEquipamento:
+        data.modeloEquipamento !== undefined
+          ? this.normalizarTexto(data.modeloEquipamento)
+          : undefined,
         fabricante: data.fabricante,
         numeroSerie: data.numeroSerie,
         tag: this.normalizarTag(data.tag),
@@ -966,7 +978,10 @@ export class ManutencoesService {
         ? tipoEquipamento?.tipoEquipamentoNome
         : undefined,
       tipoManutencao: data.tipoManutencao,
-      modeloEquipamento: data.modeloEquipamento,
+      modeloEquipamento:
+        data.modeloEquipamento !== undefined
+          ? this.normalizarTexto(data.modeloEquipamento)
+          : undefined,
       fabricante: data.fabricante,
       numeroSerie: data.numeroSerie,
       tag:

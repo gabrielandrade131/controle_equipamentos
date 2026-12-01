@@ -447,6 +447,59 @@ describe('ManutencoesService', () => {
     );
   });
 
+  it('updates modeloEquipamento and records change in history', async () => {
+    prisma.manutencao.findUnique
+      .mockResolvedValueOnce({
+        id: 'man-1',
+        statusManutencao: 'EM_MANUTENCAO',
+        modeloEquipamento: 'MODELO-ANTIGO',
+        dataInicio: new Date('2024-01-10T03:42:00.000Z'),
+        historicoAlteracoes: [],
+      })
+      .mockResolvedValueOnce({
+        id: 'man-1',
+        statusManutencao: 'EM_MANUTENCAO',
+        modeloEquipamento: 'MODELO-NOVO',
+        dataInicio: new Date('2024-01-10T03:42:00.000Z'),
+        historicoAlteracoes: [],
+      });
+    prisma.manutencao.update.mockResolvedValue({ id: 'man-1' });
+    prisma.historicoManutencao.createMany.mockResolvedValue({ count: 1 });
+
+    const result = await service.update(
+      'man-1',
+      {
+        modeloEquipamento: '  MODELO-NOVO  ',
+        dataInicio: '2024-01-10',
+      } as any,
+      { nome: 'Gabriel' },
+    );
+
+    expect(prisma.manutencao.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          modeloEquipamento: 'MODELO-NOVO',
+        }),
+      }),
+    );
+    expect(prisma.historicoManutencao.createMany).toHaveBeenCalledWith({
+      data: expect.arrayContaining([
+        expect.objectContaining({
+          campo: 'modeloEquipamento',
+          valorAnterior: 'MODELO-ANTIGO',
+          valorNovo: 'MODELO-NOVO',
+          alteradoPor: 'Gabriel',
+        }),
+      ]),
+    });
+    expect(result).toEqual(
+      expect.objectContaining({
+        id: 'man-1',
+        modeloEquipamento: 'MODELO-NOVO',
+      }),
+    );
+  });
+
   it('sets dataInicio only on the first transition to in progress', async () => {
     prisma.tipoEquipamento.findFirst.mockResolvedValue({
       id: 'tipo-1',

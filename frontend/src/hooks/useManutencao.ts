@@ -332,7 +332,7 @@ const mapInspecaoToApi = (inspecao: InspecaoManutencao) => ({
   tipoManutencao: inspecao.tipoManutencao || "CORRETIVA",
   tipoEquipamentoNome:
     inspecao.tipoEquipamento || inspecao.fabricante || undefined,
-  modeloEquipamento: inspecao.modelo || undefined,
+  modeloEquipamento: inspecao.modelo?.trim() ?? "",
   fabricante: inspecao.fabricante || undefined,
   numeroSerie: inspecao.numeroSerie || undefined,
   tag: normalizeTag(inspecao.tag) || undefined,

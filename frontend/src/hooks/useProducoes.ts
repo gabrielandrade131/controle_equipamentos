@@ -216,7 +216,7 @@ export const mapProducaoToApi = (producao: CreateProducaoDto | Producao) => ({
   validade: producao.validade || undefined,
   statusProducao: producao.statusProducao || undefined,
   tipoEquipamentoId: producao.tipoEquipamentoId || undefined,
-  modelo: producao.modelo || undefined,
+  modelo: producao.modelo?.trim() || undefined,
   descricaoComplemento: producao.descricao || undefined,
   listaPecas: producao.listaPecas || undefined,
   sequencialMontagem: producao.sequencialMontagem || undefined,

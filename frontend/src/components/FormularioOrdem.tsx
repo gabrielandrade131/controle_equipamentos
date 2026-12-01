@@ -536,9 +536,10 @@ export const FormularioOrdem: React.FC<FormularioOrdemProps> = ({
               type="text"
               id="modelo"
               name="modelo"
-              value={formData.modelo}
+              value={formData.modelo || ""}
               onChange={handleInputChange}
               placeholder="Ex: CSEX420ACM"
+              disabled={statusBloqueado}
               required
             />
           </div>

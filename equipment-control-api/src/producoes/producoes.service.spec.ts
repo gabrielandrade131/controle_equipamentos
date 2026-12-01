@@ -201,6 +201,72 @@ describe('ProducoesService', () => {
     expect(prisma.loteProducao.update).not.toHaveBeenCalled();
   });
 
+  it('allows updating modelo when EM_ANDAMENTO and dataInicio keeps the same day', async () => {
+    jest.spyOn(service, 'findOne').mockResolvedValue({
+      id: 'prod-1',
+      loteProducaoId: 'lote-1',
+      numeroOrdem: 10,
+      loteProducao: {
+        id: 'lote-1',
+        numeroLote: 2,
+        modelo: 'MX',
+        statusProducao: 'EM_ANDAMENTO',
+        dataInicio: new Date('2026-01-10T15:30:00.000Z'),
+      },
+    } as any);
+    prisma.equipment.findMany.mockResolvedValue([
+      { id: 'prod-2', numeroOrdem: 11 },
+    ]);
+    prisma.equipment.update.mockResolvedValue({
+      id: 'prod-1',
+      numeroOrdem: 10,
+      numeroSerie: 'MY-2-10',
+      loteProducao: {
+        id: 'lote-1',
+        numeroLote: 2,
+        modelo: 'MY',
+        statusProducao: 'EM_ANDAMENTO',
+        dataInicio: new Date('2026-01-10T15:30:00.000Z'),
+      },
+      itensSeriados: [],
+      observacoes: [],
+      registrosInspecaoMontagem: [],
+    });
+
+    const result = await service.update(
+      'prod-1',
+      {
+        modelo: 'MY',
+        dataInicio: '2026-01-10',
+      } as any,
+      { nome: 'Gabriel' },
+    );
+
+    expect(prisma.loteProducao.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'lote-1' },
+        data: expect.objectContaining({
+          modelo: 'MY',
+        }),
+      }),
+    );
+    expect(prisma.equipment.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'prod-2' },
+        data: { numeroSerie: 'MY-2-11' },
+      }),
+    );
+    expect(prisma.equipment.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'prod-1' },
+        data: expect.objectContaining({
+          numeroSerie: 'MY-2-10',
+        }),
+      }),
+    );
+    expect(result.modelo).toBe('MY');
+  });
+
   it('updates registro de inspeção via upsert when EM_ANDAMENTO', async () => {
     jest.spyOn(service, 'findOne').mockResolvedValue({
       id: 'prod-1',

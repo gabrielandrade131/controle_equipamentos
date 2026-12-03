@@ -22,13 +22,18 @@ export const ModalEditarDetalhesManutencao: React.FC<
   const [formData, setFormData] = useState<InspecaoManutencao>(inspecao);
   const [novaObservacao, setNovaObservacao] = useState("");
   const [confirmouConclusao, setConfirmouConclusao] = useState(false);
+  const [confirmouCancelamento, setConfirmouCancelamento] = useState(false);
   const { tiposEquipamento } = useTiposEquipamento();
   const statusInicial = inspecao.statusManutencao;
   const statusBloqueado =
-    !isCreating && statusInicial === "CONCLUIDA";
+    !isCreating &&
+    (statusInicial === "CONCLUIDA" || statusInicial === "CANCELADA");
   const conclusaoPendente =
     formData.statusManutencao === "CONCLUIDA" &&
     statusInicial !== "CONCLUIDA";
+  const cancelamentoPendente =
+    formData.statusManutencao === "CANCELADA" &&
+    statusInicial !== "CANCELADA";
 
   const handleInputChange = (campo: keyof InspecaoManutencao, valor: any) => {
     let finalValor = valor;
@@ -46,10 +51,15 @@ export const ModalEditarDetalhesManutencao: React.FC<
       alert("Você não tem autorização para concluir o status.");
       return;
     }
+    if (valor === "CANCELADA" && !isDouglasUser()) {
+      alert("Você não tem autorização para cancelar a manutenção.");
+      return;
+    }
     setFormData((prev) => {
       const statusManutencao = valor as InspecaoManutencao["statusManutencao"];
       const changes: Partial<InspecaoManutencao> = { statusManutencao };
       setConfirmouConclusao(false);
+      setConfirmouCancelamento(false);
 
       if (statusManutencao === "CONCLUIDA") {
         changes.responsavelRevisao = "Douglas Moreira Alves";
@@ -105,7 +115,11 @@ export const ModalEditarDetalhesManutencao: React.FC<
 
   const handleSalvar = () => {
     if (statusBloqueado) {
-      alert("Manutenções concluídas não podem ser alteradas.");
+      alert(
+        statusInicial === "CANCELADA"
+          ? "Manutenções canceladas não podem ser alteradas."
+          : "Manutenções concluídas não podem ser alteradas.",
+      );
       return;
     }
 
@@ -119,9 +133,21 @@ export const ModalEditarDetalhesManutencao: React.FC<
       return;
     }
 
+    if (formData.statusManutencao === "CANCELADA" && !isDouglasUser()) {
+      alert("Você não tem autorização para cancelar a manutenção.");
+      return;
+    }
+
     if (conclusaoPendente && !confirmouConclusao) {
       alert(
         "Confirme que deseja concluir a manutenção. Essa ação não poderá ser desfeita.",
+      );
+      return;
+    }
+
+    if (cancelamentoPendente && !confirmouCancelamento) {
+      alert(
+        "Confirme que deseja cancelar a manutenção. Essa ação não poderá ser desfeita.",
       );
       return;
     }
@@ -393,6 +419,12 @@ export const ModalEditarDetalhesManutencao: React.FC<
                     Concluída{!isDouglasUser() && formData.statusManutencao !== "CONCLUIDA" ? " (Sem autorização)" : ""}
                   </option>
                 )}
+                <option
+                  value="CANCELADA"
+                  disabled={!isDouglasUser() && formData.statusManutencao !== "CANCELADA"}
+                >
+                  Cancelada{!isDouglasUser() && formData.statusManutencao !== "CANCELADA" ? " (Sem autorização)" : ""}
+                </option>
               </select>
               {conclusaoPendente && (
                 <div className="confirmacao-conclusao">
@@ -408,6 +440,23 @@ export const ModalEditarDetalhesManutencao: React.FC<
                   </label>
                   <small>
                     Depois de salva como concluída, essa ação não poderá ser desfeita.
+                  </small>
+                </div>
+              )}
+              {cancelamentoPendente && (
+                <div className="confirmacao-conclusao">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={confirmouCancelamento}
+                      onChange={(e) =>
+                        setConfirmouCancelamento(e.target.checked)
+                      }
+                    />
+                    Confirmo que desejo cancelar esta manutenção
+                  </label>
+                  <small>
+                    Depois de salva como cancelada, essa ação não poderá ser desfeita.
                   </small>
                 </div>
               )}

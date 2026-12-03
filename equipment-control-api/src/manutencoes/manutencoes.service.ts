@@ -593,7 +593,7 @@ export class ManutencoesService {
     };
   }
 
-  async create(data: CreateManutencaoDto) {
+  async create(data: CreateManutencaoDto, user?: UsuarioHistorico) {
     const tipoEquipamento = await this.resolverTipoEquipamento(
       data.tipoEquipamentoId,
       data.tipoEquipamentoNome,
@@ -603,6 +603,15 @@ export class ManutencoesService {
       throw new BadRequestException(
         'Uma nova manutenção não pode ser criada diretamente como concluída. A inspeção deve ser realizada no status Em manutenção.',
       );
+    }
+
+    if (data.statusManutencao === StatusManutencao.CANCELADA) {
+      const emailUsuario = user?.email?.toLowerCase().trim();
+      if (emailUsuario !== 'douglas.alves@ambipar.com') {
+        throw new BadRequestException(
+          'Você não tem autorização para cancelar a manutenção.',
+        );
+      }
     }
 
     const manutencao = await this.prisma.manutencao.create({
@@ -883,6 +892,18 @@ export class ManutencoesService {
       }
     }
 
+    if (
+      statusFinal === StatusManutencao.CANCELADA &&
+      (statusMudou || data.statusManutencao === StatusManutencao.CANCELADA)
+    ) {
+      const emailUsuario = user?.email?.toLowerCase().trim();
+      if (emailUsuario !== 'douglas.alves@ambipar.com') {
+        throw new BadRequestException(
+          'Você não tem autorização para cancelar a manutenção.',
+        );
+      }
+    }
+
     const responsavelRevisaoFinal =
       statusFinal === StatusManutencao.CONCLUIDA
         ? 'Douglas Moreira Alves'
@@ -896,6 +917,15 @@ export class ManutencoesService {
     ) {
       throw new BadRequestException(
         'Manutencao concluida nao pode ter o status alterado.',
+      );
+    }
+
+    if (
+      manutencaoAtual.statusManutencao === StatusManutencao.CANCELADA &&
+      statusMudou
+    ) {
+      throw new BadRequestException(
+        'Manutencao cancelada nao pode ter o status alterado.',
       );
     }
 
@@ -942,6 +972,12 @@ export class ManutencoesService {
     if (manutencaoAtual.statusManutencao === StatusManutencao.CONCLUIDA) {
       throw new BadRequestException(
         'Manutencao concluida nao pode ser alterada.',
+      );
+    }
+
+    if (manutencaoAtual.statusManutencao === StatusManutencao.CANCELADA) {
+      throw new BadRequestException(
+        'Manutencao cancelada nao pode ser alterada.',
       );
     }
 

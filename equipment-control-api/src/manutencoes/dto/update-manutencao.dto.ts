@@ -101,7 +101,7 @@ export class UpdateManutencaoDto {
   @ApiPropertyOptional({
     enum: StatusManutencao,
     example: StatusManutencao.EM_MANUTENCAO,
-    description: 'Status: PENDENTE, PARALISADA, EM_MANUTENCAO, OPERACIONAL, CONCLUIDA, EM_QUARENTENA',
+    description: 'Status: PENDENTE, PARALISADA, EM_MANUTENCAO, OPERACIONAL, CONCLUIDA, EM_QUARENTENA, CANCELADA',
   })
   @IsOptional()
   @IsEnum(StatusManutencao)

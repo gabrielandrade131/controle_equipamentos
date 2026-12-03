@@ -51,11 +51,12 @@ describe('ManutencoesController', () => {
 
   it('creates maintenance manually', async () => {
     const dto = { tag: 'TAG-1' };
+    const user = { role: 'ADMIN' } as any;
     serviceMock.create.mockResolvedValue({ id: 'man-1' });
 
-    await controller.create({ role: 'ADMIN' } as any, dto);
+    await controller.create(user, dto);
 
-    expect(serviceMock.create).toHaveBeenCalledWith(dto);
+    expect(serviceMock.create).toHaveBeenCalledWith(dto, user);
   });
 
   it('lists maintenances with filters', async () => {

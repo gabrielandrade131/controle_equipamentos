@@ -384,6 +384,7 @@
 .status-em_manutencao { background: #dbeafe; color: #1e40af; }
 .status-paralisada { background: #ffedd5; color: #c2410c; }
 .status-concluida { background: #dcfce7; color: #166534; }
+.status-cancelada { background: #e5e7eb; color: #374151; }
 
 .eval-badge {
   font-size: 0.9rem;

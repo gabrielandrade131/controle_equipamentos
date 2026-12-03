@@ -8,7 +8,8 @@ export type StatusManutencao =
   | "EM_MANUTENCAO"
   | "OPERACIONAL"
   | "CONCLUIDA"
-  | "PARALISADA";
+  | "PARALISADA"
+  | "CANCELADA";
 
 export type TipoManutencao = "CORRETIVA" | "PREVENTIVA";
 export type DestinoManutencao = "ESTOQUE" | "OPERACAO";

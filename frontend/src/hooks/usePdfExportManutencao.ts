@@ -14,6 +14,7 @@ const STATUS_LABELS: Record<string, string> = {
   OPERACIONAL: "Operacional",
   PARALISADA: "Paralisada",
   CONCLUIDA: "Concluída",
+  CANCELADA: "Cancelada",
 };
 
 const logoImageCache = new Map<string, Promise<HTMLImageElement | null>>();

@@ -98,6 +98,14 @@ describe('RecebimentosService', () => {
       arquivos,
     );
 
+    expect(tx.manutencao.findFirst).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        statusManutencao: {
+          notIn: [StatusManutencao.CONCLUIDA, StatusManutencao.CANCELADA],
+        },
+      }),
+    });
+
     expect(tx.manutencao.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         origem: 'APP_RECEBIMENTO',

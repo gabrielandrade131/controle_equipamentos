@@ -93,7 +93,7 @@ export class ManutencoesController {
     @Body() body: CreateManutencaoDto,
   ) {
     assertNotOperationalUser(usuarioAtual);
-    return this.manutencoesService.create(body);
+    return this.manutencoesService.create(body, usuarioAtual);
   }
 
   @Get()

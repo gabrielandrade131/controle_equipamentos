@@ -32,7 +32,7 @@ export class FilterManutencaoDto {
   @ApiPropertyOptional({
     enum: StatusManutencao,
     example: StatusManutencao.PENDENTE,
-    description: 'Status: PENDENTE, PARALISADA, EM_MANUTENCAO, OPERACIONAL, CONCLUIDA, EM_QUARENTENA',
+    description: 'Status: PENDENTE, PARALISADA, EM_MANUTENCAO, OPERACIONAL, CONCLUIDA, EM_QUARENTENA, CANCELADA',
   })
   @IsOptional()
   @IsEnum(StatusManutencao)

@@ -32,6 +32,7 @@ const STATUS_LABELS: Record<string, string> = {
   OPERACIONAL: "Operacional",
   PARALISADA: "Paralisada",
   CONCLUIDA: "Concluída",
+  CANCELADA: "Cancelada",
 };
 
 const TIPO_MANUTENCAO_LABELS: Record<string, string> = {
@@ -187,7 +188,8 @@ export const Manutencao: React.FC = () => {
         if (!inicioTrabalho) return false;
         const fimTrabalho =
           item.dataTermino ||
-          (item.statusManutencao === "CONCLUIDA"
+          (item.statusManutencao === "CONCLUIDA" ||
+          item.statusManutencao === "CANCELADA"
             ? inicioTrabalho
             : getLocalDateInput());
 
@@ -418,10 +420,16 @@ export const Manutencao: React.FC = () => {
 
   const handleEditarInspecao = (inspecao: InspecaoManutencao) => {
     if (!selectedItem?.id || salvandoInspecao) return;
-    if (selectedItem.statusManutencao === "CONCLUIDA") {
+    if (
+      selectedItem.statusManutencao === "CONCLUIDA" ||
+      selectedItem.statusManutencao === "CANCELADA"
+    ) {
       setAlertModal({
         isOpen: true,
-        message: "Manutenções concluídas não podem ser alteradas.",
+        message:
+          selectedItem.statusManutencao === "CANCELADA"
+            ? "Manutenções canceladas não podem ser alteradas."
+            : "Manutenções concluídas não podem ser alteradas.",
       });
       return;
     }
@@ -450,10 +458,16 @@ export const Manutencao: React.FC = () => {
 
   const handleEditarDetalhes = (inspecao: InspecaoManutencao) => {
     if (!selectedItem?.id) return;
-    if (selectedItem.statusManutencao === "CONCLUIDA") {
+    if (
+      selectedItem.statusManutencao === "CONCLUIDA" ||
+      selectedItem.statusManutencao === "CANCELADA"
+    ) {
       setAlertModal({
         isOpen: true,
-        message: "Esta manutenção já foi concluída e não pode ser editada.",
+        message:
+          selectedItem.statusManutencao === "CANCELADA"
+            ? "Esta manutenção foi cancelada e não pode ser editada."
+            : "Esta manutenção já foi concluída e não pode ser editada.",
       });
       return;
     }
@@ -485,6 +499,13 @@ export const Manutencao: React.FC = () => {
       });
       return;
     }
+    if (status === "CANCELADA" && !isDouglasUser()) {
+      setAlertModal({
+        isOpen: true,
+        message: "Você não tem autorização para cancelar a manutenção.",
+      });
+      return;
+    }
     setStatusEscolhido(status);
     setConfirmandoStatus(false);
   };
@@ -495,6 +516,13 @@ export const Manutencao: React.FC = () => {
       setAlertModal({
         isOpen: true,
         message: "Você não tem autorização para concluir o status.",
+      });
+      return;
+    }
+    if (statusEscolhido === "CANCELADA" && !isDouglasUser()) {
+      setAlertModal({
+        isOpen: true,
+        message: "Você não tem autorização para cancelar a manutenção.",
       });
       return;
     }
@@ -624,6 +652,7 @@ export const Manutencao: React.FC = () => {
                   { value: "OPERACIONAL", label: "Operacional" },
                   { value: "PARALISADA", label: "Paralisada" },
                   { value: "CONCLUIDA", label: "Concluída" },
+                  { value: "CANCELADA", label: "Cancelada" },
                 ],
               },
               {
@@ -848,7 +877,11 @@ export const Manutencao: React.FC = () => {
                   <select
                     className="status-choice"
                     value={statusEscolhido ?? selectedItem.statusManutencao ?? ""}
-                    disabled={selectedItem.statusManutencao === "CONCLUIDA" || salvandoStatus}
+                    disabled={
+                      selectedItem.statusManutencao === "CONCLUIDA" ||
+                      selectedItem.statusManutencao === "CANCELADA" ||
+                      salvandoStatus
+                    }
                     onChange={(event) => handleStatusSelecionado(event.target.value)}
                   >
                     <option value="EM_QUARENTENA">Em quarentena</option>
@@ -861,6 +894,12 @@ export const Manutencao: React.FC = () => {
                       disabled={!isDouglasUser() && selectedItem.statusManutencao !== "CONCLUIDA"}
                     >
                       Concluída{!isDouglasUser() && selectedItem.statusManutencao !== "CONCLUIDA" ? " (Sem autorização)" : ""}
+                    </option>
+                    <option
+                      value="CANCELADA"
+                      disabled={!isDouglasUser() && selectedItem.statusManutencao !== "CANCELADA"}
+                    >
+                      Cancelada{!isDouglasUser() && selectedItem.statusManutencao !== "CANCELADA" ? " (Sem autorização)" : ""}
                     </option>
                   </select>
                   {statusEscolhido && (
@@ -1086,7 +1125,8 @@ export const Manutencao: React.FC = () => {
                         if (
                           selectedItem.statusManutencao === "EM_MANUTENCAO" ||
                           selectedItem.statusManutencao === "OPERACIONAL" ||
-                          selectedItem.statusManutencao === "CONCLUIDA"
+                          selectedItem.statusManutencao === "CONCLUIDA" ||
+                          selectedItem.statusManutencao === "CANCELADA"
                         ) {
                           setModo("editar-inspecao");
                         } else {
@@ -1100,7 +1140,8 @@ export const Manutencao: React.FC = () => {
                       className="btn-primary"
                     >
                       {selectedItem.statusManutencao === "CONCLUIDA" ||
-                      selectedItem.statusManutencao === "OPERACIONAL"
+                      selectedItem.statusManutencao === "OPERACIONAL" ||
+                      selectedItem.statusManutencao === "CANCELADA"
                         ? "Visualizar Inspeção"
                         : "Preencher Inspeção"}
                     </button>
@@ -1117,18 +1158,26 @@ export const Manutencao: React.FC = () => {
               <div className="action-buttons">
                 <button
                   onClick={() => {
-                    if (selectedItem.statusManutencao === "CONCLUIDA") {
+                    if (
+                      selectedItem.statusManutencao === "CONCLUIDA" ||
+                      selectedItem.statusManutencao === "CANCELADA"
+                    ) {
                       setAlertModal({
                         isOpen: true,
                         message:
-                          "Esta manutenção já foi concluída e não pode ser editada.",
+                          selectedItem.statusManutencao === "CANCELADA"
+                            ? "Esta manutenção foi cancelada e não pode ser editada."
+                            : "Esta manutenção já foi concluída e não pode ser editada.",
                       });
                       return;
                     }
                     setModo("editar-detalhes");
                   }}
                   className="btn-primary"
-                  disabled={selectedItem.statusManutencao === "CONCLUIDA"}
+                  disabled={
+                    selectedItem.statusManutencao === "CONCLUIDA" ||
+                    selectedItem.statusManutencao === "CANCELADA"
+                  }
                 >
                   Editar Detalhes
                 </button>

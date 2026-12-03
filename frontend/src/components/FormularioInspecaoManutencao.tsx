@@ -17,6 +17,7 @@ const STATUS_LABELS: Record<string, string> = {
   OPERACIONAL: 'Operacional',
   PARALISADA: 'Paralisada',
   CONCLUIDA: 'Concluída',
+  CANCELADA: 'Cancelada',
 };
 
 interface FormularioInspecaoManutencaoProps {
@@ -211,9 +212,11 @@ export const FormularioInspecaoManutencao: React.FC<FormularioInspecaoManutencao
         <div className="alerta-somente-leitura" role="alert">
           {inspecao.statusManutencao === 'CONCLUIDA'
             ? 'Esta manutenção já foi concluída. A inspeção está finalizada e em modo somente leitura.'
-            : inspecao.statusManutencao === 'OPERACIONAL'
-              ? 'Esta manutenção está com status Operacional aguardando aprovação. A inspeção está em modo somente leitura.'
-              : 'A inspeção de manutenção só pode ser preenchida e alterada quando o status for "Em manutenção".'}
+            : inspecao.statusManutencao === 'CANCELADA'
+              ? 'Esta manutenção foi cancelada. A inspeção está em modo somente leitura.'
+              : inspecao.statusManutencao === 'OPERACIONAL'
+                ? 'Esta manutenção está com status Operacional aguardando aprovação. A inspeção está em modo somente leitura.'
+                : 'A inspeção de manutenção só pode ser preenchida e alterada quando o status for "Em manutenção".'}
         </div>
       )}
       <div className="dados-equipamento">

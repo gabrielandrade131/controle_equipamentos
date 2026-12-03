@@ -327,6 +327,7 @@ enum StatusManutencao {
   OPERACIONAL
   CONCLUIDA
   PARALISADA
+  CANCELADA
 }
 
 enum DestinoManutencao {

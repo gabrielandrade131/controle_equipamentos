@@ -120,4 +120,28 @@ describe('FormularioInspecaoManutencao', () => {
       screen.queryByRole('button', { name: /Salvar Inspeção/i }),
     ).not.toBeInTheDocument();
   });
+
+  it('bloqueia preenchimento e exibe aviso quando o status é CANCELADA', () => {
+    const inspecaoCancelada: InspecaoManutencao = {
+      ...criarInspecaoVazia(),
+      statusManutencao: 'CANCELADA',
+      responsavel: 'Técnico Teste',
+    };
+
+    render(
+      <FormularioInspecaoManutencao inspecaoInicial={inspecaoCancelada} />,
+    );
+
+    expect(
+      screen.getByText(/Esta manutenção foi cancelada/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Salvar Inspeção/i }),
+    ).not.toBeInTheDocument();
+
+    const radios = screen.getAllByRole('radio');
+    radios.forEach((radio) => {
+      expect(radio).toBeDisabled();
+    });
+  });
 });

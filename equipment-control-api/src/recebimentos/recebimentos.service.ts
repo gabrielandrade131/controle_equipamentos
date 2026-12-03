@@ -215,7 +215,10 @@ export class RecebimentosService {
                 ativo: true,
                 excluidoEm: null,
                 statusManutencao: {
-                  not: StatusManutencao.CONCLUIDA,
+                  notIn: [
+                    StatusManutencao.CONCLUIDA,
+                    StatusManutencao.CANCELADA,
+                  ],
                 },
               },
             })

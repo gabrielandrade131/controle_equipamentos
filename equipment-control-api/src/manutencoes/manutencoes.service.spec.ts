@@ -742,5 +742,141 @@ describe('ManutencoesService', () => {
     });
     expect(result).toEqual([{ id: 'hist-1' }]);
   });
+
+  it('allows Douglas to create maintenance directly with CANCELADA status', async () => {
+    prisma.manutencao.create.mockResolvedValue({
+      id: 'man-cancel-1',
+      tag: 'TAG-1',
+      statusManutencao: 'CANCELADA',
+    });
+
+    const result = await service.create(
+      {
+        tag: 'TAG-1',
+        statusManutencao: 'CANCELADA' as any,
+      },
+      { nome: 'Douglas Alves', email: 'douglas.alves@ambipar.com' },
+    );
+
+    expect(prisma.manutencao.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          statusManutencao: 'CANCELADA',
+        }),
+      }),
+    );
+    expect(result.statusManutencao).toBe('CANCELADA');
+  });
+
+  it('rejects non-Douglas user creating maintenance with CANCELADA status', async () => {
+    await expect(
+      service.create(
+        {
+          tag: 'TAG-1',
+          statusManutencao: 'CANCELADA' as any,
+        },
+        { nome: 'Outro Usuario', email: 'outro@ambipar.com' },
+      ),
+    ).rejects.toThrow(
+      new BadRequestException(
+        'Você não tem autorização para cancelar a manutenção.',
+      ),
+    );
+  });
+
+  it('requires Douglas authorization to update status to CANCELADA', async () => {
+    prisma.manutencao.findUnique.mockResolvedValueOnce({
+      id: 'man-1',
+      statusManutencao: 'EM_MANUTENCAO',
+      historicoAlteracoes: [],
+    });
+
+    await expect(
+      service.update(
+        'man-1',
+        { statusManutencao: 'CANCELADA' as any },
+        { nome: 'Outro Usuario', email: 'outro@ambipar.com' },
+      ),
+    ).rejects.toThrow(
+      new BadRequestException(
+        'Você não tem autorização para cancelar a manutenção.',
+      ),
+    );
+  });
+
+  it('allows Douglas to update status to CANCELADA without auto-filling dataTermino', async () => {
+    prisma.manutencao.findUnique
+      .mockResolvedValueOnce({
+        id: 'man-1',
+        statusManutencao: 'PARALISADA',
+        dataParalisacao: new Date('2026-01-02T12:00:00.000Z'),
+        dataTermino: null,
+        historicoAlteracoes: [],
+      })
+      .mockResolvedValueOnce({
+        id: 'man-1',
+        statusManutencao: 'CANCELADA',
+        dataParalisacao: null,
+        dataTermino: null,
+        historicoAlteracoes: [],
+      });
+    prisma.manutencao.update.mockResolvedValue({ id: 'man-1' });
+    prisma.historicoManutencao.createMany.mockResolvedValue({ count: 1 });
+
+    const result = await service.update(
+      'man-1',
+      { statusManutencao: 'CANCELADA' as any },
+      { nome: 'Douglas Alves', email: 'douglas.alves@ambipar.com' },
+    );
+
+    expect(prisma.manutencao.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          statusManutencao: 'CANCELADA',
+          dataParalisacao: null,
+          dataTermino: undefined,
+        }),
+      }),
+    );
+    expect(result.statusManutencao).toBe('CANCELADA');
+    expect(result.diasManutencao).toBeNull();
+    expect(result.diasParalisacao).toBeNull();
+  });
+
+  it('rejects changing status or editing details of a CANCELADA maintenance', async () => {
+    prisma.manutencao.findUnique
+      .mockResolvedValueOnce({
+        id: 'man-1',
+        statusManutencao: 'CANCELADA',
+        historicoAlteracoes: [],
+      })
+      .mockResolvedValueOnce({
+        id: 'man-1',
+        statusManutencao: 'CANCELADA',
+        historicoAlteracoes: [],
+      });
+
+    await expect(
+      service.update(
+        'man-1',
+        { statusManutencao: 'EM_MANUTENCAO' as any },
+        { nome: 'Douglas Alves', email: 'douglas.alves@ambipar.com' },
+      ),
+    ).rejects.toThrow(
+      new BadRequestException(
+        'Manutencao cancelada nao pode ter o status alterado.',
+      ),
+    );
+
+    await expect(
+      service.update(
+        'man-1',
+        { diagnostico: 'Tentativa de edicao' },
+        { nome: 'Douglas Alves', email: 'douglas.alves@ambipar.com' },
+      ),
+    ).rejects.toThrow(
+      new BadRequestException('Manutencao cancelada nao pode ser alterada.'),
+    );
+  });
 });
 

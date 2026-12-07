@@ -824,89 +824,6 @@ const CHECKLIST_MAQUINA_LIMPEZA_VACUO: ChecklistTemplate = {
   ],
 };
 
-const CHECKLIST_COMPRESSOR_XAS420: ChecklistTemplate = {
-  id: "compressor-xas420",
-  label: "Compressor XAS420",
-  secoes: [
-    {
-      secao: "certificacoes",
-      itens: [
-        { id: "cert_1", titulo: "Placa de identificação e TAG estão legíveis?" },
-        { id: "cert_2", titulo: "Certificações do equipamento estão válidas?" },
-      ],
-    },
-    {
-      secao: "estruturaMecanica",
-      itens: [
-        { id: "xas_est_1", titulo: "Verificar estado geral (peças danificadas, porcas e parafusos frouxos, problemas em operações anteriores, cor dos gases de escapamento)?" },
-        { id: "xas_est_2", titulo: "Limpar externamente a unidade?" },
-        { id: "xas_est_3", titulo: "Lubrificar dobradiças das portas, abraçadeiras, olhal da barra de tração e peças móveis?" },
-        { id: "xas_est_4", titulo: "Inspecionar o aperto dos parafusos das rodas e barra de tração?" },
-      ],
-    },
-    {
-      secao: "sistemaPneumatico",
-      itens: [
-        { id: "xas_pneu_1", titulo: "Inspecionar o indicador de estado dos filtros. Limpar ou trocar os filtros se o indicador(es) estiver(em) vermelho?" },
-        { id: "xas_pneu_2", titulo: "Verificar o funcionamento da válvula de segurança calibrando-a se necessário?" },
-        { id: "xas_pneu_3", titulo: "Substituir os elementos de filtro de ar do compressor?" },
-        { id: "xas_pneu_4", titulo: "Substituir o elemento separador de óleo?" },
-        { id: "xas_pneu_5", titulo: "Verificar o funcionamento da válvula de regulagem, regulador de velocidade e solenóide de carga trocando os reparos se necessário?" },
-        { id: "xas_pneu_6", titulo: "Inspecionar válvula de retenção de ar e óleo?" },
-        { id: "xas_pneu_7", titulo: "Medir a queda de pressão no elemento separador?" },
-        { id: "xas_pneu_8", titulo: "Substituir os elementos de filtro de ar do motor?" },
-        { id: "xas_pneu_9", titulo: "Regular folga das válvulas de admissão e escape?" },
-        { id: "xas_pneu_10", titulo: "Substituir filtros DDx, PDx e QDx (quando instalado)?" },
-        { id: "xas_pneu_11", titulo: "Limpar dreno do elemento separador (quando instalado)?" },
-      ],
-    },
-    {
-      secao: "sistemaEletrico",
-      itens: [
-        { id: "xas_elet_1", titulo: "Verificar bateria e terminais?" },
-      ],
-    },
-    {
-      secao: "dispositivoSeguranca",
-      itens: [
-        { id: "xas_seg_1", titulo: "Verificar os dispositivos de proteção?" },
-      ],
-    },
-    {
-      secao: "componentesOperacionais",
-      itens: [
-        { id: "xas_comp_1", titulo: "Limpar externamente o radiador de óleo do elemento compressor e radiador de água do motor?" },
-        { id: "xas_comp_2", titulo: "Substituir o óleo lubrificante?" },
-        { id: "xas_comp_3", titulo: "Substituir o filtro de óleo lubrificante?" },
-        { id: "xas_comp_4", titulo: "Substituir o óleo lubrificante e filtro do motor?" },
-        { id: "xas_comp_5", titulo: "Drenar a água no filtro primário e no tanque de combustível?" },
-        { id: "xas_comp_6", titulo: "Substituir o filtro primário e secundário de combustível?" },
-        { id: "xas_comp_7", titulo: "Substituir o filtro do líquido de arrefecimento?" },
-        { id: "xas_comp_8", titulo: "Substituir a correia?" },
-        { id: "xas_comp_9", titulo: "Inspecionar o líquido de arrefecimento?" },
-        { id: "xas_comp_10", titulo: "Verificar o nível de óleo, água e combustível antes da partida e durante o funcionamento?" },
-        { id: "xas_comp_11", titulo: "Limpar o coletor de pó dos filtros de ar antes da partida?" },
-        { id: "xas_comp_12", titulo: "Verificar possíveis vazamentos de óleo combustível, óleo lubrificante e líquido de arrefecimento?" },
-        { id: "xas_comp_13", titulo: "Limpar internamente o tanque de combustível?" },
-      ],
-    },
-    {
-      secao: "acessorios",
-      itens: [
-        { id: "xas_acess_1", titulo: "Verificar, ajustar e lubrificar se necessário os cabos do freio?" },
-        { id: "xas_acess_2", titulo: "Verificar a calibração dos pneus?" },
-      ],
-    },
-    {
-      secao: "testesOperacionais",
-      itens: [
-        { id: "xas_teste_1", titulo: "Integridade e teste de operação do equipamento satisfatórios?" },
-        { id: "xas_teste_2", titulo: "O equipamento está operacional?" },
-      ],
-    },
-  ],
-};
-
 const CHECKLIST_DETECTOR_GASES: ChecklistTemplate = {
   id: "detector-gases",
   label: "Detector de Gases",
@@ -1624,63 +1541,6 @@ const CHECKLIST_HVAC_16F: ChecklistTemplate = {
   ],
 };
 
-const CHECKLIST_UBA_UNIDADE_LAVADORA: ChecklistTemplate = {
-  id: "uba-unidade-lavadora",
-  label: "UBA - Unidade Lavadora",
-  secoes: [
-    {
-      secao: "certificacoes",
-      itens: [
-        { id: "uba_unidade_lavadora_1", titulo: "As placas de identificação e TAG estão legíveis?" },
-        { id: "uba_unidade_lavadora_2", titulo: "A validade da calibração dos manometros está em dia?" },
-      ],
-    },
-    {
-      secao: "estruturaMecanica",
-      itens: [
-        { id: "uba_unidade_lavadora_18", titulo: "A estrutura está íntegra e sem deformações (skid)?" },
-      ],
-    },
-    {
-      secao: "sistemaEletrico",
-      itens: [
-        { id: "uba_unidade_lavadora_6", titulo: "As chaves do painel eletrico estão operacionais?" },
-        { id: "uba_unidade_lavadora_7", titulo: "As botoeiras estão operacionais?" },
-      ],
-    },
-    {
-      secao: "componentesOperacionais",
-      itens: [
-        { id: "uba_unidade_lavadora_3", titulo: "O manometro de pressão está em conformidade?" },
-        { id: "uba_unidade_lavadora_4", titulo: "O filtro cesto de entrada está limpo?" },
-        { id: "uba_unidade_lavadora_5", titulo: "A manopla da toma de 63A está em conformidade para uso? se necessário lubrificar." },
-        { id: "uba_unidade_lavadora_8", titulo: "As luzes de indicação luminosa estão em conformidade?" },
-        { id: "uba_unidade_lavadora_9", titulo: "O aperto dos itens elétricos estão em conformidade?" },
-        { id: "uba_unidade_lavadora_10", titulo: "Durante testes de operação, o selo mecânico encontra-se íntegro e sem vazamento?" },
-        { id: "uba_unidade_lavadora_11", titulo: "Os rolamentos das bombas centrífugas estão sem ruido anormal?" },
-        { id: "uba_unidade_lavadora_12", titulo: "Os rolamentos dos motores estão sem ruído anormal?" },
-        { id: "uba_unidade_lavadora_13", titulo: "A corrente elétrica do motor está menor ou igual a 19A e maior ou igual a 18A?" },
-        { id: "uba_unidade_lavadora_14", titulo: "As tomadas, cabeamentos e plugs estão íntegras para operação?" },
-        { id: "uba_unidade_lavadora_15", titulo: "As conexões e válvulas estão sem vazamento e íntegras?" },
-      ],
-    },
-    {
-      secao: "acessorios",
-      itens: [
-        { id: "uba_unidade_lavadora_16", titulo: "O reservatório de detergente e conexões estão íntegros?" },
-        { id: "uba_unidade_lavadora_17", titulo: "A tampa do reservatório de detergente está íntegra?" },
-        { id: "uba_unidade_lavadora_19", titulo: "As slingas e olhais estão íntegras para operação?" },
-      ],
-    },
-    {
-      secao: "testesOperacionais",
-      itens: [
-        { id: "uba_unidade_lavadora_20", titulo: "O equipamento está operacional?" },
-      ],
-    },
-  ],
-};
-
 const CHECKLIST_EXAUSTOR_VENTILADOR_SHT_30: ChecklistTemplate = {
   id: "exaustor-ventilador-sht-30",
   label: "Exaustor / Ventilador SHT 30",
@@ -2257,14 +2117,6 @@ const CHECKLISTS_POR_EQUIPAMENTO: Record<string, ChecklistTemplate> = {
   [normalizarChave("Máquina Limpeza Vácuo")]: CHECKLIST_MAQUINA_LIMPEZA_VACUO,
   [normalizarChave("Limpeza a Vácuo")]: CHECKLIST_MAQUINA_LIMPEZA_VACUO,
   [normalizarChave("Unidade de Vácuo")]: CHECKLIST_MAQUINA_LIMPEZA_VACUO,
-  [normalizarChave("compressor-xas420")]: CHECKLIST_COMPRESSOR_XAS420,
-  [normalizarChave("FOR-MAN-033 - Rev. 0")]: CHECKLIST_COMPRESSOR_XAS420,
-  [normalizarChave("Compressor XAS420")]: CHECKLIST_COMPRESSOR_XAS420,
-  [normalizarChave("Compressor de Ar - XAS420")]: CHECKLIST_COMPRESSOR_XAS420,
-  [normalizarChave("XAS420")]: CHECKLIST_COMPRESSOR_XAS420,
-  [normalizarChave("XAS 420")]: CHECKLIST_COMPRESSOR_XAS420,
-  [normalizarChave("Compressor XAS 420")]: CHECKLIST_COMPRESSOR_XAS420,
-  [normalizarChave("Compressor de ar - XAS420")]: CHECKLIST_COMPRESSOR_XAS420,
   [normalizarChave("detector-gases")]: CHECKLIST_DETECTOR_GASES,
   [normalizarChave("FOR-MAN-036 - Rev. 0")]: CHECKLIST_DETECTOR_GASES,
   [normalizarChave("Detector de Gases")]: CHECKLIST_DETECTOR_GASES,
@@ -2351,12 +2203,6 @@ const CHECKLISTS_POR_EQUIPAMENTO: Record<string, ChecklistTemplate> = {
   [normalizarChave("HVAC")]: CHECKLIST_HVAC_16F,
   [normalizarChave("HVAC 16 F")]: CHECKLIST_HVAC_16F,
   [normalizarChave("HVAC-16F")]: CHECKLIST_HVAC_16F,
-  [normalizarChave("uba-unidade-lavadora")]: CHECKLIST_UBA_UNIDADE_LAVADORA,
-  [normalizarChave("FOR-MAN-056 - Rev. 0")]: CHECKLIST_UBA_UNIDADE_LAVADORA,
-  [normalizarChave("UBA - Unidade Lavadora")]: CHECKLIST_UBA_UNIDADE_LAVADORA,
-  [normalizarChave("UBA")]: CHECKLIST_UBA_UNIDADE_LAVADORA,
-  [normalizarChave("Unidade Lavadora UBA")]: CHECKLIST_UBA_UNIDADE_LAVADORA,
-  [normalizarChave("UBA Unidade Lavadora")]: CHECKLIST_UBA_UNIDADE_LAVADORA,
   [normalizarChave("exaustor-ventilador-sht-30")]: CHECKLIST_EXAUSTOR_VENTILADOR_SHT_30,
   [normalizarChave("FOR-MAN-057 - Rev. 1")]: CHECKLIST_EXAUSTOR_VENTILADOR_SHT_30,
   [normalizarChave("Exaustor - Ventilador SHT 30")]: CHECKLIST_EXAUSTOR_VENTILADOR_SHT_30,

@@ -18,7 +18,6 @@ describe('ProducoesController', () => {
     listHistoricoEquipamento: jest.fn(),
     addHistoricoEquipamento: jest.fn(),
     update: jest.fn(),
-    updateTag: jest.fn(),
     updateRegistroInspecaoMontagem: jest.fn(),
     remove: jest.fn(),
   };
@@ -159,20 +158,6 @@ describe('ProducoesController', () => {
     expect(serviceMock.update).toHaveBeenCalledWith('prod-1', dto, {
       nome: 'Gab',
     });
-  });
-
-  it('updates tag', async () => {
-    serviceMock.updateTag.mockResolvedValue({ id: 'prod-1' });
-
-    await controller.updateTag('prod-1', { tag: 'TAG-1' }, mockUser);
-
-    expect(serviceMock.updateTag).toHaveBeenCalledWith(
-      'prod-1',
-      {
-        tag: 'TAG-1',
-      },
-      mockUser,
-    );
   });
 
   it('updates registro de inspeção de montagem', async () => {

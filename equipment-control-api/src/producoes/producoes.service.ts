@@ -9,13 +9,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProducaoDto } from './dto/update-producao.dto';
 import { CreateObservacaoDto } from './dto/create-observacao.dto';
 import { CreateHistoricoEquipamentoDto } from './dto/create-historico-equipamento.dto';
-import { UpdateTagDto } from './dto/update-tag.dto';
 import { UpdateRegistroInspecaoDto } from './dto/update-registro-inspecao.dto';
 import { Prisma, StatusProducao as PrismaStatusProducao } from '@prisma/client';
 import { FilterProducaoDto } from './dto/filter-producao.dto';
 import * as ExcelJS from 'exceljs';
 import { isAdminUser, AuthenticatedUser } from '../auth/user-permissions';
-import { normalizarTag } from '../common/utils/tag.util';
 
 @Injectable()
 export class ProducoesService {
@@ -53,17 +51,6 @@ export class ProducoesService {
     }
 
     return a.toISOString().slice(0, 10) === b.toISOString().slice(0, 10);
-  }
-
-  private montarNumeroSerie(
-    modelo?: string | null,
-    numeroLote?: number | null,
-    numeroOrdem?: number | null,
-  ): string | null {
-    if (!modelo || !numeroLote || !numeroOrdem) {
-      return null;
-    }
-    return `${modelo}-${numeroLote}-${numeroOrdem}`;
   }
 
   private montarDescricao(
@@ -713,45 +700,9 @@ export class ProducoesService {
           },
         });
 
-        if (
-          data.modelo !== undefined &&
-          data.modelo !== producaoAtual.loteProducao?.modelo
-        ) {
-          const outrosEquipamentos =
-            (await tx.equipment.findMany({
-              where: {
-                loteProducaoId: producaoAtual.loteProducaoId,
-                ativo: true,
-                NOT: { id },
-              },
-              select: {
-                id: true,
-                numeroOrdem: true,
-              },
-            })) ?? [];
-
-          for (const equipamento of outrosEquipamentos) {
-            await tx.equipment.update({
-              where: { id: equipamento.id },
-              data: {
-                numeroSerie: this.montarNumeroSerie(
-                  data.modelo,
-                  producaoAtual.loteProducao?.numeroLote,
-                  equipamento.numeroOrdem,
-                ),
-              },
-            });
-          }
-        }
-
         return tx.equipment.update({
           where: { id },
           data: {
-            numeroSerie: this.montarNumeroSerie(
-              data.modelo ?? producaoAtual.loteProducao?.modelo,
-              producaoAtual.loteProducao?.numeroLote,
-              producaoAtual.numeroOrdem,
-            ),
             descricao: descricaoAtualizada,
             validade:
               data.validade !== undefined
@@ -830,65 +781,6 @@ export class ProducoesService {
         criadoEm: 'desc',
       },
     });
-  }
-
-  async updateTag(id: string, data: UpdateTagDto, user?: AuthenticatedUser) {
-    const equipment = await this.findOne(id);
-
-    const isMaster = user && (isAdminUser(user) || Boolean(user.verificado));
-
-    if (!isMaster && equipment.loteProducao?.statusProducao !== 'CONCLUIDA') {
-      throw new BadRequestException(
-        'A TAG só pode ser cadastrada quando a produção estiver concluida',
-      );
-    }
-
-    const tagNormalizada = normalizarTag(data.tag);
-    if (!tagNormalizada) {
-      throw new BadRequestException('A TAG informada é inválida.');
-    }
-
-    const existenteComTag = await this.prisma.equipment.findFirst({
-      where: {
-        tag: tagNormalizada,
-        NOT: {
-          id,
-        },
-      },
-    });
-
-    if (existenteComTag) {
-      throw new ConflictException(
-        'Esta TAG já cadastrada em outro equipamento',
-      );
-    }
-
-    const equipamentoAtulizado = await this.prisma.equipment.update({
-      where: { id },
-      data: {
-        tag: tagNormalizada,
-      },
-      include: {
-        loteProducao: {
-          include: {
-            tipoEquipamento: true,
-          },
-        },
-        itensSeriados: true,
-        observacoes: {
-          orderBy: {
-            criadoEm: 'desc',
-          },
-        },
-        registrosInspecaoMontagem: {
-          orderBy: {
-            ordem: 'asc',
-          },
-        },
-      },
-    });
-
-    return this.normalizarProducao(equipamentoAtulizado);
   }
 
   async listRegistrosInspecaoMontagem(id: string) {

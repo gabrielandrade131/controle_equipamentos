@@ -15,7 +15,7 @@ datasource db {
 model Equipment {
   id          String    @id @default(uuid())
   numeroOrdem Int       @unique @default(autoincrement())
-  numeroSerie String?
+  numeroSerie String?   @unique
   tag         String?   @unique
   validade    DateTime?
 

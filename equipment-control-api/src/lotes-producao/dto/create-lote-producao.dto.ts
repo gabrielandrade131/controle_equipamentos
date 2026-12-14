@@ -1,13 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { StatusProducao } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
+  IsArray,
+  ArrayMinSize,
   IsDateString,
   IsEnum,
   IsInt,
   IsOptional,
   IsString,
   Min,
+  ValidateNested,
 } from 'class-validator';
+import { CreateEquipamentoLoteDto } from './create-equipamento-lote.dto';
 
 export class CreateLoteProducaoDto {
   @ApiPropertyOptional({ example: 'uuid-do-tipo-equipamento' })
@@ -33,6 +38,16 @@ export class CreateLoteProducaoDto {
   @IsInt()
   @Min(1)
   quantidade: number;
+
+  @ApiProperty({
+    type: [CreateEquipamentoLoteDto],
+    description: 'Identificadores individuais dos equipamentos do lote',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => CreateEquipamentoLoteDto)
+  equipamentos: CreateEquipamentoLoteDto[];
 
   @ApiPropertyOptional({ example: '2026-05-01' })
   @IsOptional()

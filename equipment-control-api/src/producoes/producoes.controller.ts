@@ -22,7 +22,6 @@ import {
 import { UpdateProducaoDto } from './dto/update-producao.dto';
 import { CreateObservacaoDto } from './dto/create-observacao.dto';
 import { CreateHistoricoEquipamentoDto } from './dto/create-historico-equipamento.dto';
-import { UpdateTagDto } from './dto/update-tag.dto';
 import { UpdateRegistroInspecaoDto } from './dto/update-registro-inspecao.dto';
 import { ProducoesService } from './producoes.service';
 import { FilterProducaoDto } from './dto/filter-producao.dto';
@@ -155,16 +154,6 @@ export class ProducoesController {
     @Req() req: any,
   ) {
     return this.producoesService.update(id, body, req.user);
-  }
-
-  @Patch(':id/tag')
-  @ApiOperation({ summary: 'Cadastrar ou atualizar a TAG do equipamento' })
-  updateTag(
-    @Param('id') id: string,
-    @Body() body: UpdateTagDto,
-    @CurrentUser() usuarioAtual: AuthenticatedUser,
-  ) {
-    return this.producoesService.updateTag(id, body, usuarioAtual);
   }
 
   @Patch(':id/inspecao-montagem/:ordem')

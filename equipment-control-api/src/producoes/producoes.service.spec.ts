@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -68,11 +67,6 @@ describe('ProducoesService', () => {
     );
   });
 
-  it('monta numero de serie com modelo, lote e ordem', () => {
-    expect((service as any).montarNumeroSerie('CSEX420ACM', 1, 20)).toBe(
-      'CSEX420ACM-1-20',
-    );
-  });
 
   it('findAll paginates results and calculates totals', async () => {
     prisma.equipment.findMany.mockResolvedValue([
@@ -90,59 +84,6 @@ describe('ProducoesService', () => {
     expect(result.total).toBe(22);
     expect(result.totalPages).toBe(3);
     expect(result.data).toHaveLength(1);
-  });
-
-  it('rejects updateTag when production is not concluded', async () => {
-    jest.spyOn(service, 'findOne').mockResolvedValue({
-      id: 'prod-1',
-      statusProducao: 'EM_ANDAMENTO',
-    } as any);
-
-    await expect(
-      service.updateTag('prod-1', { tag: 'TAG-1' }),
-    ).rejects.toBeInstanceOf(BadRequestException);
-  });
-
-  it('updates tag when production is concluded', async () => {
-    jest.spyOn(service, 'findOne').mockResolvedValue({
-      id: 'prod-1',
-      statusProducao: 'CONCLUIDA',
-      loteProducao: { statusProducao: 'CONCLUIDA' },
-    } as any);
-    prisma.equipment.findFirst.mockResolvedValue(null);
-    prisma.equipment.update.mockResolvedValue({
-      id: 'prod-1',
-      tag: 'TAG-1',
-      statusProducao: 'CONCLUIDA',
-      dataSolicitacao: new Date('2024-01-10T00:00:00.000Z'),
-      dataInicio: new Date('2024-01-11T00:00:00.000Z'),
-      tipoEquipamento: null,
-      itensSeriados: [],
-      observacoes: [],
-      registrosInspecaoMontagem: [],
-    });
-
-    const result = await service.updateTag('prod-1', { tag: 'TAG-1' });
-
-    expect(prisma.equipment.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: { tag: 'TAG-1' },
-      }),
-    );
-    expect(result.tag).toBe('TAG-1');
-  });
-
-  it('throws conflict if tag is already used', async () => {
-    jest.spyOn(service, 'findOne').mockResolvedValue({
-      id: 'prod-1',
-      statusProducao: 'CONCLUIDA',
-      loteProducao: { statusProducao: 'CONCLUIDA' },
-    } as any);
-    prisma.equipment.findFirst.mockResolvedValue({ id: 'prod-2' });
-
-    await expect(
-      service.updateTag('prod-1', { tag: 'TAG-1' }),
-    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('rejects data update on concluded production', async () => {
@@ -214,13 +155,10 @@ describe('ProducoesService', () => {
         dataInicio: new Date('2026-01-10T15:30:00.000Z'),
       },
     } as any);
-    prisma.equipment.findMany.mockResolvedValue([
-      { id: 'prod-2', numeroOrdem: 11 },
-    ]);
     prisma.equipment.update.mockResolvedValue({
       id: 'prod-1',
       numeroOrdem: 10,
-      numeroSerie: 'MY-2-10',
+      numeroSerie: 'MX-2-10',
       loteProducao: {
         id: 'lote-1',
         numeroLote: 2,
@@ -250,20 +188,11 @@ describe('ProducoesService', () => {
         }),
       }),
     );
-    expect(prisma.equipment.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: 'prod-2' },
-        data: { numeroSerie: 'MY-2-11' },
-      }),
+    expect(prisma.equipment.update).toHaveBeenCalledTimes(1);
+    expect(prisma.equipment.update.mock.calls[0][0].data).not.toHaveProperty(
+      'numeroSerie',
     );
-    expect(prisma.equipment.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: 'prod-1' },
-        data: expect.objectContaining({
-          numeroSerie: 'MY-2-10',
-        }),
-      }),
-    );
+    expect(result.numeroSerie).toBe('MX-2-10');
     expect(result.modelo).toBe('MY');
   });
 

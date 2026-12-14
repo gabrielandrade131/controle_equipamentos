@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -33,18 +34,6 @@ export class LotesProducaoService {
     return new Date(
       Date.UTC(data.getUTCFullYear(), data.getUTCMonth(), data.getUTCDate()),
     );
-  }
-
-  private montarNumeroSerie(
-    modelo?: string | null,
-    numeroLote?: number | null,
-    numeroOrdem?: number | null,
-  ) {
-    if (!modelo || !numeroLote || !numeroOrdem) {
-      return null;
-    }
-
-    return `${modelo}-${numeroLote}-${numeroOrdem}`;
   }
 
   private calcularDiasProducao(
@@ -212,31 +201,111 @@ export class LotesProducaoService {
 
   async create(data: CreateLoteProducaoDto, user?: any) {
     if (data.quantidade <= 0) {
-      throw new BadRequestException('A quantidade deve ser maior que zero.');
+      throw new BadRequestException(
+        'A quantidade deve ser maior que zero',
+      );
+    }
+
+    if (
+      !Array.isArray(data.equipamentos) ||
+      data.equipamentos.length !== data.quantidade
+    ) {
+      throw new BadRequestException(
+        'A quantidade de equipamentos informados deve corresponder à quantidade do lote',
+      );
+    }
+
+    const equipamentosInformados = data.equipamentos.map(
+      (equipamento) => ({
+        numeroSerie: equipamento.numeroSerie.trim(),
+        tag: normalizarTag(equipamento.tag),
+      }),
+    );
+
+    if (
+      equipamentosInformados.some(
+        (equipamento) =>
+          !equipamento.numeroSerie || !equipamento.tag,
+      )
+    ) {
+      throw new BadRequestException(
+        'todos os equipamentos devem possuir Número de Série e TAG.',
+      );
+    }
+
+    const numerosSerie = equipamentosInformados.map(
+      (equipamento) => equipamento.numeroSerie,
+    );
+
+    const tags = equipamentosInformados.map(
+      (equipamento) => equipamento.tag!,
+    );
+
+    if (new Set(numerosSerie).size !== numerosSerie.length) {
+      throw new ConflictException(
+        'Existem números de série duplicados no lote',
+      );
+    }
+
+    if (new Set(tags).size !== tags.length) {
+      throw new ConflictException(
+        'Existem TAGs duplicadas no lote.',
+      );
     }
 
     if (data.statusProducao === StatusProducao.CONCLUIDA) {
       const emailUsuario = user?.email?.toLowerCase().trim();
+
       if (emailUsuario !== 'douglas.alves@ambipar.com') {
         throw new BadRequestException(
-          'Você não tem autorização para concluir o status.',
+          'Você não tem autoriação para concluir o status.',
         );
       }
     }
 
     if (data.tipoEquipamentoId) {
-      const tipoEquipamento = await this.prisma.tipoEquipamento.findUnique({
-        where: {
-          id: data.tipoEquipamentoId,
-        },
-      });
-
+      const tipoEquipamento =
+        await this.prisma.tipoEquipamento.findUnique({
+          where: {
+            id: data.tipoEquipamentoId,
+          },
+        });
       if (!tipoEquipamento) {
-        throw new NotFoundException('Tipo de equipamento não encontrado.');
+        throw new NotFoundException(
+          'tipo de equipamentob não encontrado.',
+        );
       }
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+      const equipamentoExistente = await tx.equipment.findFirst({
+        where: {
+          OR: [
+            {
+              numeroSerie: {
+                in: numerosSerie,
+              },
+            },
+            {
+              tag: {
+                in: tags,
+              },
+            },
+          ],
+        },
+        select: {
+          numeroSerie: true,
+          tag: true,
+        },
+      });
+
+      if (equipamentoExistente) {
+        throw new ConflictException(
+          'Já existe um equipamento com o número de Série ou TAG informados',
+        );
+      }
+
       const lote = await tx.loteProducao.create({
         data: {
           tipoEquipamentoId: data.tipoEquipamentoId,
@@ -244,21 +313,27 @@ export class LotesProducaoService {
           descricao: data.descricao,
           solicitante: data.solicitante,
           quantidade: data.quantidade,
+
           dataSolicitacao: data.dataSolicitacao
             ? this.parseDateInput(data.dataSolicitacao)
             : null,
+
           dataInicio: data.dataInicio
             ? this.parseDateInput(data.dataInicio)
             : null,
+
           dataNecessidade: data.dataNecessidade
             ? this.parseDateInput(data.dataNecessidade)
             : null,
+
           previsaoTermino: data.previsaoTermino
             ? this.parseDateInput(data.previsaoTermino)
             : null,
+
           dataTermino: data.dataTermino
             ? this.parseDateInput(data.dataTermino)
             : null,
+
           dataParalisacao:
             data.statusProducao === StatusProducao.PARALISADA
               ? data.dataParalisacao
@@ -267,15 +342,22 @@ export class LotesProducaoService {
               : data.dataParalisacao
                 ? this.parseDateInput(data.dataParalisacao)
                 : null,
-          statusProducao: data.statusProducao ?? StatusProducao.PROGRAMADA,
+
+          statusProducao:
+            data.statusProducao ?? StatusProducao.PROGRAMADA,
         },
       });
 
-      for (let i = 0; i < data.quantidade; i++) {
-        const equipamento = await tx.equipment.create({
+      for (const equipamentoInformado of equipamentosInformados) {
+        await tx.equipment.create({
           data: {
             loteProducaoId: lote.id,
-            validade: data.validade ? this.parseDateInput(data.validade) : null,
+            numeroSerie: equipamentoInformado.numeroSerie,
+            tag: equipamentoInformado.tag,
+
+            validade: data.validade
+              ? this.parseDateInput(data.validade)
+              : null,
 
             listaPecas: null,
             sequenciaMontagem: null,
@@ -288,22 +370,6 @@ export class LotesProducaoService {
                 ordem: index + 1,
               })),
             },
-          },
-        });
-
-        const identificadorEquipamento = this.montarNumeroSerie(
-          lote.modelo,
-          lote.numeroLote,
-          equipamento.numeroOrdem,
-        );
-
-        await tx.equipment.update({
-          where: {
-            id: equipamento.id,
-          },
-          data: {
-            numeroSerie: identificadorEquipamento,
-            tag: normalizarTag(identificadorEquipamento),
           },
         });
       }
@@ -323,7 +389,19 @@ export class LotesProducaoService {
       });
 
       return this.adicionarCamposCalculados(loteCompleto);
-    });
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'Já existe um equipamento com o Número de Série ou TAG informados.',
+        );
+      }
+
+      throw error;
+    }
   }
 
   async findAll() {
@@ -413,9 +491,8 @@ export class LotesProducaoService {
         throw new NotFoundException('Tipo de equipamento não encontrado.');
       }
     }
-
     return this.prisma.$transaction(async (tx) => {
-      const loteAtualizado = await tx.loteProducao.update({
+      await tx.loteProducao.update({
         where: {
           id,
         },
@@ -429,37 +506,6 @@ export class LotesProducaoService {
           },
         },
       });
-
-      if (data.modelo !== undefined && data.modelo !== loteAtual.modelo) {
-        const equipamentos = await tx.equipment.findMany({
-          where: {
-            loteProducaoId: id,
-            ativo: true,
-          },
-          select: {
-            id: true,
-            numeroOrdem: true,
-          },
-        });
-
-        for (const equipamento of equipamentos) {
-          const identificadorEquipamento = this.montarNumeroSerie(
-            data.modelo,
-            loteAtualizado.numeroLote,
-            equipamento.numeroOrdem,
-          );
-
-          await tx.equipment.update({
-            where: {
-              id: equipamento.id,
-            },
-            data: {
-              numeroSerie: identificadorEquipamento,
-              tag: normalizarTag(identificadorEquipamento),
-            },
-          });
-        }
-      }
 
       const loteCompleto = await tx.loteProducao.findUnique({
         where: {
